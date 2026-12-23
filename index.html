@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SawitNursery — Pencatatan Usaha Bibit Sawit</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js untuk grafik keuangan & kategori -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons (SVG inline helper / CDN) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        palm: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                            950: '#052e16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom scrollbar lembut */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #86efac; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #16a34a; }
+        /* Animasi transisi tab */
+        .tab-panel { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header / Top Bar -->
+    <header class="bg-gradient-to-r from-palm-900 via-palm-800 to-emerald-800 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo & Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 shadow-inner">
+                        <!-- Icon Pohon / Kecambah Sawit SVG -->
+                        <svg class="w-6 h-6 text-palm-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22V10"/>
+                            <path d="M12 10C12 6 8 3 3 3c0 5 3 9 9 9"/>
+                            <path d="M12 10c0-4 4-7 9-7 0 5-3 9-9 9"/>
+                            <path d="M12 15c-3 0-6-2-7-5"/>
+                            <path d="M12 15c3 0 6-2 7-5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight leading-tight">SawitNursery</h1>
+                        <p class="text-[11px] text-palm-200 hidden sm:block">Manajemen Pembibitan Kelapa Sawit</p>
+                    </div>
+                </div>
+
+                <!-- Navigasi Desktop -->
+                <nav class="hidden md:flex items-center gap-1 bg-palm-950/40 p-1 rounded-xl border border-white/10">
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-white text-palm-900 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                        Dasbor
+                    </button>
+                    <button onclick="switchTab('stok')" data-tab="stok" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-palm-100 hover:bg-white/10">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22V10"/><path d="M12 10C12 6 8 3 3 3c0 5 3 9 9 9"/><path d="M12 10c0-4 4-7 9-7 0 5-3 9-9 9"/></svg>
+                        Stok Bibit
+                    </button>
+                    <button onclick="switchTab('keuangan')" data-tab="keuangan" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-palm-100 hover:bg-white/10">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                        Keuangan
+                    </button>
+                    <button onclick="switchTab('laporan')" data-tab="laporan" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-palm-100 hover:bg-white/10">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        Laporan
+                    </button>
+                </nav>
+
+                <!-- Tombol Aksi Cepat Header -->
+                <div class="flex items-center gap-2">
+                    <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] bg-emerald-500/20 text-emerald-100 border border-emerald-400/30 px-2.5 py-1 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                        Tersimpan Lokal
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-10">
+
+        <!-- ==================== TAB 1: DASBOR ==================== -->
+        <section id="tab-dashboard" class="tab-panel space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Dasbor Ringkasan</h2>
+                    <p class="text-sm text-slate-500">Pantau performa stok bibit sawit dan arus kas usaha Anda.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openBatchModal()" class="inline-flex items-center gap-1.5 bg-palm-700 hover:bg-palm-800 text-white text-sm font-medium px-4 py-2 rounded-xl shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Tambah Batch
+                    </button>
+                    <button onclick="openTxModal('pengeluaran')" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium px-4 py-2 rounded-xl shadow-sm transition">
+                        <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Catat Transaksi
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Kartu Statistik Utama -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Total Stok Aktif -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Stok Bibit Aktif</span>
+                        <div class="w-9 h-9 rounded-xl bg-palm-100 text-palm-700 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22V10"/><path d="M12 10C12 6 8 3 3 3c0 5 3 9 9 9"/><path d="M12 10c0-4 4-7 9-7 0 5-3 9-9 9"/></svg>
+                        </div>
+                    </div>
+                    <p id="stat-total-stok" class="text-2xl font-extrabold text-slate-900">0</p>
+                    <p id="stat-stok-sub" class="text-xs text-slate-500 mt-1">0 Pre-Nursery • 0 Main Nursery</p>
+                </div>
+
+                <!-- Total Pemasukan -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pemasukan</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                        </div>
+                    </div>
+                    <p id="stat-total-masuk" class="text-2xl font-extrabold text-emerald-700">Rp 0</p>
+                    <p id="stat-masuk-sub" class="text-xs text-slate-500 mt-1">0 transaksi pemasukan</p>
+                </div>
+
+                <!-- Total Pengeluaran -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pengeluaran</span>
+                        <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                        </div>
+                    </div>
+                    <p id="stat-total-keluar" class="text-2xl font-extrabold text-rose-600">Rp 0</p>
+                    <p id="stat-keluar-sub" class="text-xs text-slate-500 mt-1">0 transaksi pengeluaran</p>
+                </div>
+
+                <!-- Laba / Rugi Bersih -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Laba / Rugi Bersih</span>
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                    </div>
+                    <p id="stat-laba-bersih" class="text-2xl font-extrabold text-slate-900">Rp 0</p>
+                    <p id="stat-laba-sub" class="text-xs text-slate-500 mt-1">Status: Seimbang</p>
+                </div>
+            </div>
+
+            <!-- Grafik Keuangan -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-900">Perbandingan Pemasukan vs Pengeluaran</h3>
+                        <span class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">6 Bulan Terakhir</span>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="chartCashflow"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-900">Rincian Pengeluaran</h3>
+                        <span class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">Per Kategori</span>
+                    </div>
+                    <div class="relative h-64 w-full flex items-center justify-center">
+                        <canvas id="chartExpenseCat"></canvas>
+                        <p id="empty-expense-chart" class="hidden text-sm text-slate-400 text-center">Belum ada data pengeluaran.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ringkasan Stok per Varietas & Tahap -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900">Ringkasan Stok per Varietas & Tahap</h3>
+                        <p class="text-xs text-slate-500">Distribusi bibit aktif antara Pre-Nursery dan Main Nursery.</p>
+                    </div>
+                    <button onclick="switchTab('stok')" class="text-xs font-semibold text-palm-700 hover:text-palm-900">Lihat Semua &rarr;</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-slate-500 uppercase bg-slate-50 rounded-lg">
+                            <tr>
+                                <th class="px-4 py-3 rounded-l-lg">Varietas</th>
+                                <th class="px-4 py-3 text-right">Pre-Nursery</th>
+                                <th class="px-4 py-3 text-right">Main Nursery</th>
+                                <th class="px-4 py-3 text-right rounded-r-lg">Total Aktif</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summary-varietas-body" class="divide-y divide-slate-100">
+                            <!-- Diisi via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: STOK BIBIT ==================== -->
+        <section id="tab-stok" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Manajemen Batch & Stok Bibit</h2>
+                    <p class="text-sm text-slate-500">Kelola kode batch, varietas, umur bibit otomatis, afkir, dan penjualan.</p>
+                </div>
+                <button onclick="openBatchModal()" class="inline-flex items-center justify-center gap-2 bg-palm-700 hover:bg-palm-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Tambah Batch Baru
+                </button>
+            </div>
+
+            <!-- Filter Stok -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3">
+                <div class="flex-1">
+                    <input id="filter-stok-search" type="text" oninput="renderBatches()" placeholder="Cari kode batch, blok, atau varietas..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                </div>
+                <select id="filter-stok-tahap" onchange="renderBatches()" class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                    <option value="">Semua Tahap</option>
+                    <option value="Pre-Nursery">Pre-Nursery</option>
+                    <option value="Main Nursery">Main Nursery</option>
+                </select>
+            </div>
+
+            <!-- Grid Kartu Batch -->
+            <div id="batch-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <!-- Diisi via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: KEUANGAN ==================== -->
+        <section id="tab-keuangan" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Pencatatan Keuangan (Arus Kas)</h2>
+                    <p class="text-sm text-slate-500">Catat pemasukan penjualan bibit dan seluruh biaya operasional pembibitan.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="openTxModal('pemasukan')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Pemasukan
+                    </button>
+                    <button onclick="openTxModal('pengeluaran')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Pengeluaran
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Transaksi -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <input id="filter-tx-search" type="text" oninput="renderTransactions()" placeholder="Cari keterangan / nama..." class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                <input id="filter-tx-month" type="month" onchange="renderTransactions()" class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                <select id="filter-tx-type" onchange="updateFilterCategoryOptions(); renderTransactions()" class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                    <option value="">Semua Tipe</option>
+                    <option value="pemasukan">Pemasukan</option>
+                    <option value="pengeluaran">Pengeluaran</option>
+                </select>
+                <select id="filter-tx-cat" onchange="renderTransactions()" class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                    <option value="">Semua Kategori</option>
+                </select>
+            </div>
+
+            <!-- Ringkasan Filter -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-emerald-50 border border-emerald-200/70 rounded-xl p-3">
+                    <p class="text-[11px] font-medium text-emerald-700">Masuk (Filter)</p>
+                    <p id="tx-filtered-in" class="text-sm sm:text-base font-bold text-emerald-800">Rp 0</p>
+                </div>
+                <div class="bg-rose-50 border border-rose-200/70 rounded-xl p-3">
+                    <p class="text-[11px] font-medium text-rose-700">Keluar (Filter)</p>
+                    <p id="tx-filtered-out" class="text-sm sm:text-base font-bold text-rose-800">Rp 0</p>
+                </div>
+                <div class="bg-slate-100 border border-slate-200 rounded-xl p-3">
+                    <p class="text-[11px] font-medium text-slate-600">Selisih (Filter)</p>
+                    <p id="tx-filtered-net" class="text-sm sm:text-base font-bold text-slate-900">Rp 0</p>
+                </div>
+            </div>
+
+            <!-- Tabel Transaksi -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">Tanggal</th>
+                                <th class="px-4 py-3">Tipe</th>
+                                <th class="px-4 py-3">Kategori</th>
+                                <th class="px-4 py-3">Keterangan / Detail</th>
+                                <th class="px-4 py-3 text-right">Nominal</th>
+                                <th class="px-4 py-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tx-table-body" class="divide-y divide-slate-100">
+                            <!-- Diisi via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: LAPORAN ==================== -->
+        <section id="tab-laporan" class="tab-panel hidden space-y-6">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Ekspor & Laporan Bulanan</h2>
+                <p class="text-sm text-slate-500">Rekap arus kas bulanan, unduh data CSV, dan pengelolaan data lokal.</p>
+            </div>
+
+            <!-- Kartu Aksi Ekspor & Data -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        </div>
+                        <h3 class="font-bold text-slate-900">Ekspor Keuangan CSV</h3>
+                        <p class="text-xs text-slate-500 mt-1">Unduh seluruh catatan pemasukan dan pengeluaran untuk dibuka di Excel / Google Sheets.</p>
+                    </div>
+                    <button onclick="exportTransactionsCSV()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2.5 rounded-xl transition">Unduh CSV Keuangan</button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-palm-100 text-palm-700 flex items-center justify-center mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        </div>
+                        <h3 class="font-bold text-slate-900">Ekspor Stok Bibit CSV</h3>
+                        <p class="text-xs text-slate-500 mt-1">Unduh data seluruh batch, varietas, umur bibit, jumlah mati/afkir, terjual, dan sisa aktif.</p>
+                    </div>
+                    <button onclick="exportBatchesCSV()" class="w-full bg-palm-700 hover:bg-palm-800 text-white text-sm font-semibold py-2.5 rounded-xl transition">Unduh CSV Stok</button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        </div>
+                        <h3 class="font-bold text-slate-900">Kelola Data Contoh</h3>
+                        <p class="text-xs text-slate-500 mt-1">Muat ulang data simulasi usaha bibit sawit atau kosongkan seluruh data di perangkat ini.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="confirmAction('Muat Data Contoh', 'Ini akan mengganti data saat ini dengan data contoh usaha bibit sawit. Lanjutkan?', loadSampleData)" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold py-2.5 rounded-xl transition">Muat Contoh</button>
+                        <button onclick="confirmAction('Reset Semua Data', 'Semua data stok bibit dan keuangan akan dihapus permanen dari localStorage. Yakin?', resetAllData)" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold py-2.5 rounded-xl transition">Reset Kosong</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rekap Bulanan -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-100">
+                    <h3 class="font-bold text-slate-900">Rekap Laba / Rugi Bulanan</h3>
+                    <p class="text-xs text-slate-500">Ringkasan total pemasukan, pengeluaran, dan laba bersih per bulan.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-slate-500 uppercase bg-slate-50">
+                            <tr>
+                                <th class="px-5 py-3">Bulan</th>
+                                <th class="px-5 py-3 text-right">Total Pemasukan</th>
+                                <th class="px-5 py-3 text-right">Total Pengeluaran</th>
+                                <th class="px-5 py-3 text-right">Laba / Rugi Bersih</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthly-report-body" class="divide-y divide-slate-100">
+                            <!-- Diisi via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Navigasi Bawah Khusus Mobile -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-lg z-30 flex justify-around py-2 px-1">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[11px] font-semibold text-palm-700 w-full py-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            Dasbor
+        </button>
+        <button onclick="switchTab('stok')" data-tab="stok" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-500 w-full py-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22V10"/><path d="M12 10C12 6 8 3 3 3c0 5 3 9 9 9"/><path d="M12 10c0-4 4-7 9-7 0 5-3 9-9 9"/></svg>
+            Stok
+        </button>
+        <button onclick="switchTab('keuangan')" data-tab="keuangan" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-500 w-full py-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+            Keuangan
+        </button>
+        <button onclick="switchTab('laporan')" data-tab="laporan" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-500 w-full py-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Laporan
+        </button>
+    </nav>
+
+    <!-- ==================== MODAL TAMBAH / EDIT BATCH ==================== -->
+    <div id="modal-batch" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 sticky top-0 bg-white">
+                <h3 id="modal-batch-title" class="text-lg font-bold text-slate-900">Tambah Batch Bibit</h3>
+                <button onclick="closeModal('modal-batch')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
+            </div>
+            <form id="form-batch" onsubmit="saveBatch(event)" class="p-6 space-y-4">
+                <input type="hidden" id="batch-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Batch / Blok *</label>
+                        <input id="batch-kode" type="text" required placeholder="Contoh: PN-A01" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tahap *</label>
+                        <select id="batch-tahap" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                            <option value="Pre-Nursery">Pre-Nursery</option>
+                            <option value="Main Nursery">Main Nursery</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Varietas *</label>
+                    <input id="batch-varietas" list="varietas-options" type="text" required placeholder="Pilih atau ketik varietas..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                    <datalist id="varietas-options">
+                        <option value="DxP PPKS Simalungun">
+                        <option value="DxP PPKS 540">
+                        <option value="DxP Lonsum">
+                        <option value="DxP Socfindo">
+                        <option value="DxP Sriwijaya">
+                        <option value="DxP Tenera">
+                    </datalist>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Semai *</label>
+                        <input id="batch-tanggal" type="date" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Awal (Batang) *</label>
+                        <input id="batch-awal" type="number" min="1" required placeholder="1000" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Bibit Mati / Afkir</label>
+                        <input id="batch-afkir" type="number" min="0" value="0" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Bibit Terjual</label>
+                        <input id="batch-terjual" type="number" min="0" value="0" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan</label>
+                    <textarea id="batch-catatan" rows="2" placeholder="Asal kecambah, kondisi pertumbuhan, dll." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-batch')" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-palm-700 hover:bg-palm-800 rounded-xl shadow-sm transition">Simpan Batch</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL UPDATE AFKIR CEPAT ==================== -->
+    <div id="modal-afkir" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+                <h3 class="text-base font-bold text-slate-900">Catat Bibit Mati / Afkir</h3>
+                <button onclick="closeModal('modal-afkir')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+            </div>
+            <form onsubmit="submitQuickAfkir(event)" class="p-5 space-y-4">
+                <input type="hidden" id="afkir-batch-id">
+                <p id="afkir-batch-info" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200"></p>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tambahan Jumlah Mati / Afkir *</label>
+                    <input id="afkir-qty" type="number" min="1" required placeholder="Contoh: 5" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-afkir')" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl">Simpan Afkir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL TAMBAH / EDIT TRANSAKSI ==================== -->
+    <div id="modal-tx" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 sticky top-0 bg-white">
+                <h3 id="modal-tx-title" class="text-lg font-bold text-slate-900">Catat Transaksi</h3>
+                <button onclick="closeModal('modal-tx')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
+            </div>
+            <form id="form-tx" onsubmit="saveTransaction(event)" class="p-6 space-y-4">
+                <input type="hidden" id="tx-id">
+
+                <!-- Tab Tipe Pemasukan / Pengeluaran -->
+                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+                    <button type="button" id="btn-tx-in" onclick="setTxType('pemasukan')" class="py-2 text-sm font-semibold rounded-lg transition">Pemasukan</button>
+                    <button type="button" id="btn-tx-out" onclick="setTxType('pengeluaran')" class="py-2 text-sm font-semibold rounded-lg transition">Pengeluaran</button>
+                </div>
+                <input type="hidden" id="tx-type" value="pemasukan">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal *</label>
+                        <input id="tx-date" type="date" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+                        <select id="tx-category" onchange="toggleSeedlingSaleFields()" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600"></select>
+                    </div>
+                </div>
+
+                <!-- Field Opsional Penjualan Bibit -->
+                <div id="sale-fields" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-3">
+                    <p class="text-xs font-semibold text-emerald-800">Detail Penjualan Bibit (Opsional)</p>
+                    <div>
+                        <label class="block text-xs text-emerald-700 mb-1">Pilih Batch (otomatis kurangi stok aktif saat tambah baru)</label>
+                        <select id="tx-batch-id" class="w-full px-3 py-2 text-xs rounded-lg border border-emerald-300 bg-white"></select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-emerald-700 mb-1">Jumlah Batang</label>
+                            <input id="tx-qty" type="number" min="1" oninput="calcSaleTotal()" placeholder="Contoh: 100" class="w-full px-3 py-2 text-sm rounded-lg border border-emerald-300 bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-emerald-700 mb-1">Harga / Batang (Rp)</label>
+                            <input id="tx-unit-price" type="number" min="0" oninput="calcSaleTotal()" placeholder="Contoh: 45000" class="w-full px-3 py-2 text-sm rounded-lg border border-emerald-300 bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Total Nominal (Rp) *</label>
+                    <input id="tx-amount" type="number" min="1" required placeholder="Contoh: 4500000" class="w-full px-3.5 py-2 text-sm font-bold rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan / Nama Pembeli / Supplier</label>
+                    <input id="tx-desc" type="text" placeholder="Contoh: Penjualan ke Pak Budi / Beli Pupuk NPK" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-palm-500/30 focus:border-palm-600">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-tx')" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-palm-700 hover:bg-palm-800 rounded-xl shadow-sm transition">Simpan Transaksi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIRMASI KUSTOM ==================== -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-slate-200 space-y-4">
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+            <p id="confirm-msg" class="text-sm text-slate-600"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-confirm')" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-20 right-4 z-50 bg-palm-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-palm-700 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toast-text">Tersimpan</span>
+    </div>
+
+    <script>
+        // ==================== KONSTANTA & STATE ====================
+        const STORAGE_KEY_BATCHES = 'sawitnursery_batches_v1';
+        const STORAGE_KEY_TX = 'sawitnursery_tx_v1';
+
+        const CAT_IN = ['Penjualan Bibit', 'Jasa Tanam/Antar', 'Lainnya'];
+        const CAT_OUT = [
+            'Pembelian Kecambah',
+            'Polybag',
+            'Media Tanam/Tanah',
+            'Pupuk',
+            'Pestisida/Fungisida',
+            'Upah Tenaga Kerja',
+            'Air/BBM/Listrik',
+            'Lainnya'
+        ];
+
+        let batches = [];
+        let transactions = [];
+        let chartCashflowInstance = null;
+        let chartExpenseCatInstance = null;
+
+        // ==================== FORMATTER ====================
+        const formatRp = (num) => {
+            const val = Number(num) || 0;
+            return 'Rp ' + val.toLocaleString('id-ID');
+        };
+
+        const formatDateID = (iso) => {
+            if (!iso) return '-';
+            const d = new Date(iso + 'T00:00:00');
+            return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        };
+
+        const formatMonthID = (ym) => {
+            if (!ym) return '-';
+            const [y, m] = ym.split('-');
+            const d = new Date(Number(y), Number(m) - 1, 1);
+            return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        };
+
+        const getTodayISO = () => new Date().toISOString().split('T')[0];
+
+        const calcAge = (semaiISO) => {
+            if (!semaiISO) return '-';
+            const start = new Date(semaiISO + 'T00:00:00');
+            const now = new Date();
+            const diffDays = Math.max(0, Math.floor((now - start) / (1000 * 60 * 60 * 24)));
+            const months = Math.floor(diffDays / 30.44);
+            const weeks = Math.floor((diffDays % 30.44) / 7);
+            if (months === 0) return `${Math.floor(diffDays / 7)} minggu`;
+            return weeks > 0 ? `${months} bln ${weeks} mgg` : `${months} bulan`;
+        };
+
+        const getActiveStock = (b) => Math.max(0, (Number(b.jumlahAwal) || 0) - (Number(b.afkir) || 0) - (Number(b.terjual) || 0));
+
+        // ==================== STORAGE ====================
+        function loadData() {
+            try {
+                const rawB = localStorage.getItem(STORAGE_KEY_BATCHES);
+                const rawT = localStorage.getItem(STORAGE_KEY_TX);
+                batches = rawB ? JSON.parse(rawB) : [];
+                transactions = rawT ? JSON.parse(rawT) : [];
+                // Muat data contoh otomatis saat pertama kali dibuka agar dashboard langsung hidup
+                if (!rawB && !rawT) {
+                    loadSampleData(true);
+                }
+            } catch (e) {
+                console.error('Gagal memuat localStorage:', e);
+                batches = [];
+                transactions = [];
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY_BATCHES, JSON.stringify(batches));
+            localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(transactions));
+        }
+
+        function loadSampleData(silent = false) {
+            const today = new Date();
+            const monthsAgo = (m) => {
+                const d = new Date(today.getFullYear(), today.getMonth() - m, 15);
+                return d.toISOString().split('T')[0];
+            };
+            const ym = (m) => monthsAgo(m).slice(0, 7);
+
+            batches = [
+                { id: 'b1', kode: 'MN-A01', varietas: 'DxP PPKS Simalungun', tahap: 'Main Nursery', tanggalSemai: monthsAgo(11), jumlahAwal: 1200, afkir: 45, terjual: 350, catatan: 'Siap salur bulan depan' },
+                { id: 'b2', kode: 'MN-B02', varietas: 'DxP Lonsum', tahap: 'Main Nursery', tanggalSemai: monthsAgo(7), jumlahAwal: 800, afkir: 22, terjual: 0, catatan: 'Pertumbuhan sangat seragam' },
+                { id: 'b3', kode: 'PN-C01', varietas: 'DxP Socfindo', tahap: 'Pre-Nursery', tanggalSemai: monthsAgo(2), jumlahAwal: 1500, afkir: 30, terjual: 0, catatan: 'Naungan paranet 50%' },
+                { id: 'b4', kode: 'PN-D01', varietas: 'DxP PPKS 540', tahap: 'Pre-Nursery', tanggalSemai: monthsAgo(1), jumlahAwal: 1000, afkir: 12, terjual: 0, catatan: 'Kecambah bersertifikat PPKS' }
+            ];
+
+            transactions = [
+                { id: 't1', tanggal: `${ym(4)}-05`, tipe: 'pengeluaran', kategori: 'Pembelian Kecambah', nominal: 12000000, keterangan: 'Pemesanan kecambah PPKS 1.200 butir' },
+                { id: 't2', tanggal: `${ym(3)}-12`, tipe: 'pengeluaran', kategori: 'Polybag', nominal: 3500000, keterangan: 'Polybag besar & kecil (Toko Tani Jaya)' },
+                { id: 't3', tanggal: `${ym(2)}-08`, tipe: 'pengeluaran', kategori: 'Pupuk', nominal: 2800000, keterangan: 'NPK 15-15-15 & Urea 4 sak' },
+                { id: 't4', tanggal: `${ym(2)}-20`, tipe: 'pengeluaran', kategori: 'Upah Tenaga Kerja', nominal: 3200000, keterangan: 'Upah pengisian media tanam & langsir' },
+                { id: 't5', tanggal: `${ym(1)}-10`, tipe: 'pemasukan', kategori: 'Penjualan Bibit', nominal: 9000000, keterangan: 'Penjualan ke Pak Hendra (Blok MN-A01)', batchId: 'b1', qty: 200, unitPrice: 45000 },
+                { id: 't6', tanggal: `${ym(1)}-18`, tipe: 'pengeluaran', kategori: 'Pestisida/Fungisida', nominal: 850000, keterangan: 'Fungisida Dithane & Insektisida' },
+                { id: 't7', tanggal: `${ym(0)}-02`, tipe: 'pemasukan', kategori: 'Penjualan Bibit', nominal: 7200000, keterangan: 'Penjualan ke Koperasi Maju Jaya', batchId: 'b1', qty: 150, unitPrice: 48000 },
+                { id: 't8', tanggal: `${ym(0)}-05`, tipe: 'pemasukan', kategori: 'Jasa Tanam/Antar', nominal: 1200000, keterangan: 'Ongkos angkut pick-up & tenaga tanam' },
+                { id: 't9', tanggal: `${ym(0)}-07`, tipe: 'pengeluaran', kategori: 'Air/BBM/Listrik', nominal: 650000, keterangan: 'BBM mesin pompa penyiraman' }
+            ];
+
+            saveData();
+            renderAll();
+            if (!silent) showToast('Data contoh berhasil dimuat');
+        }
+
+        function resetAllData() {
+            batches = [];
+            transactions = [];
+            saveData();
+            renderAll();
+            showToast('Seluruh data telah direset');
+        }
+
+        // ==================== NAVIGASI & UI ====================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-white text-palm-900 shadow-sm';
+                } else {
+                    btn.className = 'nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-palm-100 hover:bg-white/10';
+                }
+            });
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('text-palm-700', 'font-semibold');
+                    btn.classList.remove('text-slate-500', 'font-medium');
+                } else {
+                    btn.classList.remove('text-palm-700', 'font-semibold');
+                    btn.classList.add('text-slate-500', 'font-medium');
+                }
+            });
+
+            if (tabName === 'dashboard') {
+                renderCharts();
+            }
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        let confirmCallback = null;
+        function confirmAction(title, msg, onOk) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-msg').textContent = msg;
+            confirmCallback = onOk;
+            openModal('modal-confirm');
+        }
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+            closeModal('modal-confirm');
+            if (typeof confirmCallback === 'function') confirmCallback();
+        });
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        // ==================== RENDER ALL ====================
+        function renderAll() {
+            renderDashboardStats();
+            renderVarietasSummary();
+            renderCharts();
+            renderBatches();
+            updateFilterCategoryOptions();
+            renderTransactions();
+            renderMonthlyReport();
+        }
+
+        // ==================== DASBOR ====================
+        function renderDashboardStats() {
+            let preCount = 0, mainCount = 0;
+            batches.forEach(b => {
+                const aktif = getActiveStock(b);
+                if (b.tahap === 'Pre-Nursery') preCount += aktif;
+                else mainCount += aktif;
+            });
+            const totalStok = preCount + mainCount;
+
+            const txIn = transactions.filter(t => t.tipe === 'pemasukan');
+            const txOut = transactions.filter(t => t.tipe === 'pengeluaran');
+            const sumIn = txIn.reduce((s, t) => s + (Number(t.nominal) || 0), 0);
+            const sumOut = txOut.reduce((s, t) => s + (Number(t.nominal) || 0), 0);
+            const laba = sumIn - sumOut;
+
+            document.getElementById('stat-total-stok').textContent = totalStok.toLocaleString('id-ID') + ' btg';
+            document.getElementById('stat-stok-sub').textContent = `${preCount.toLocaleString('id-ID')} Pre-Nursery • ${mainCount.toLocaleString('id-ID')} Main Nursery`;
+
+            document.getElementById('stat-total-masuk').textContent = formatRp(sumIn);
+            document.getElementById('stat-masuk-sub').textContent = `${txIn.length} transaksi pemasukan`;
+
+            document.getElementById('stat-total-keluar').textContent = formatRp(sumOut);
+            document.getElementById('stat-keluar-sub').textContent = `${txOut.length} transaksi pengeluaran`;
+
+            const labaEl = document.getElementById('stat-laba-bersih');
+            labaEl.textContent = formatRp(laba);
+            labaEl.className = `text-2xl font-extrabold ${laba > 0 ? 'text-emerald-700' : laba < 0 ? 'text-rose-600' : 'text-slate-900'}`;
+            document.getElementById('stat-laba-sub').textContent = laba > 0 ? 'Status: Untung (Surplus)' : laba < 0 ? 'Status: Rugi (Defisit)' : 'Status: Seimbang';
+        }
+
+        function renderVarietasSummary() {
+            const tbody = document.getElementById('summary-varietas-body');
+            if (batches.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Belum ada data batch bibit.</td></tr>';
+                return;
+            }
+            const map = {};
+            batches.forEach(b => {
+                const v = b.varietas || 'Lainnya';
+                if (!map[v]) map[v] = { pre: 0, main: 0 };
+                const aktif = getActiveStock(b);
+                if (b.tahap === 'Pre-Nursery') map[v].pre += aktif;
+                else map[v].main += aktif;
+            });
+
+            tbody.innerHTML = Object.entries(map).map(([varietas, val]) => {
+                const total = val.pre + val.main;
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-4 py-3 font-medium text-slate-900">${varietas}</td>
+                        <td class="px-4 py-3 text-right text-amber-700">${val.pre.toLocaleString('id-ID')}</td>
+                        <td class="px-4 py-3 text-right text-palm-700">${val.main.toLocaleString('id-ID')}</td>
+                        <td class="px-4 py-3 text-right font-bold text-slate-900">${total.toLocaleString('id-ID')} btg</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderCharts() {
+            // 1. Bar Chart Cashflow 6 Bulan Terakhir
+            const labels = [];
+            const keys = [];
+            const now = new Date();
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                keys.push(ym);
+                labels.push(d.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' }));
+            }
+
+            const dataIn = keys.map(k => transactions.filter(t => t.tipe === 'pemasukan' && t.tanggal.startsWith(k)).reduce((s, t) => s + Number(t.nominal), 0));
+            const dataOut = keys.map(k => transactions.filter(t => t.tipe === 'pengeluaran' && t.tanggal.startsWith(k)).reduce((s, t) => s + Number(t.nominal), 0));
+
+            const ctx1 = document.getElementById('chartCashflow').getContext('2d');
+            if (chartCashflowInstance) chartCashflowInstance.destroy();
+            chartCashflowInstance = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'Pemasukan', data: dataIn, backgroundColor: '#16a34a', borderRadius: 6 },
+                        { label: 'Pengeluaran', data: dataOut, backgroundColor: '#e11d48', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top' } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { callback: (v) => 'Rp ' + (v / 1000000).toFixed(1) + 'jt' }
+                        }
+                    }
+                }
+            });
+
+            // 2. Doughnut Chart Rincian Pengeluaran
+            const catMap = {};
+            transactions.filter(t => t.tipe === 'pengeluaran').forEach(t => {
+                catMap[t.kategori] = (catMap[t.kategori] || 0) + Number(t.nominal);
+            });
+            const catLabels = Object.keys(catMap);
+            const catValues = Object.values(catMap);
+
+            const ctx2 = document.getElementById('chartExpenseCat');
+            const emptyMsg = document.getElementById('empty-expense-chart');
+            if (chartExpenseCatInstance) chartExpenseCatInstance.destroy();
+
+            if (catLabels.length === 0) {
+                ctx2.classList.add('hidden');
+                emptyMsg.classList.remove('hidden');
+            } else {
+                ctx2.classList.remove('hidden');
+                emptyMsg.classList.add('hidden');
+                chartExpenseCatInstance = new Chart(ctx2.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: catLabels,
+                        datasets: [{
+                            data: catValues,
+                            backgroundColor: ['#15803d', '#16a34a', '#4ade80', '#eab308', '#f97316', '#e11d48', '#0284c7', '#64748b'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+                    }
+                });
+            }
+        }
+
+        // ==================== MANAJEMEN BATCH / STOK BIBIT ====================
+        function renderBatches() {
+            const container = document.getElementById('batch-list');
+            const search = (document.getElementById('filter-stok-search').value || '').toLowerCase();
+            const tahapFilter = document.getElementById('filter-stok-tahap').value;
+
+            const filtered = batches.filter(b => {
+                const matchText = b.kode.toLowerCase().includes(search) || b.varietas.toLowerCase().includes(search) || (b.catatan || '').toLowerCase().includes(search);
+                const matchTahap = !tahapFilter || b.tahap === tahapFilter;
+                return matchText && matchTahap;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 text-center border border-dashed border-slate-300 text-slate-400">Tidak ada batch bibit ditemukan. Klik <b>Tambah Batch Baru</b> untuk mulai mencatat.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(b => {
+                const aktif = getActiveStock(b);
+                const isPre = b.tahap === 'Pre-Nursery';
+                const pctHidup = b.jumlahAwal > 0 ? Math.round((aktif / b.jumlahAwal) * 100) : 0;
+
+                return `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold tracking-wider uppercase text-slate-400">${b.kode}</span>
+                                <h3 class="text-base font-bold text-slate-900 leading-snug">${b.varietas}</h3>
+                            </div>
+                            <span class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full ${isPre ? 'bg-amber-100 text-amber-800' : 'bg-palm-100 text-palm-800'}">
+                                ${b.tahap}
+                            </span>
+                        </div>
+
+                        <div class="mt-3 flex items-center gap-3 text-xs text-slate-500">
+                            <span>Semai: <b class="text-slate-700">${formatDateID(b.tanggalSemai)}</b></span>
+                            <span>•</span>
+                            <span>Umur: <b class="text-palm-700">${calcAge(b.tanggalSemai)}</b></span>
+                        </div>
+
+                        <div class="mt-4 grid grid-cols-4 gap-2 text-center bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <div>
+                                <p class="text-[10px] text-slate-500 uppercase">Awal</p>
+                                <p class="text-xs font-bold text-slate-800">${Number(b.jumlahAwal).toLocaleString('id-ID')}</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-rose-500 uppercase">Afkir</p>
+                                <p class="text-xs font-bold text-rose-600">${Number(b.afkir).toLocaleString('id-ID')}</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-blue-500 uppercase">Terjual</p>
+                                <p class="text-xs font-bold text-blue-600">${Number(b.terjual).toLocaleString('id-ID')}</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-palm-700 uppercase font-semibold">Aktif</p>
+                                <p class="text-xs font-extrabold text-palm-800">${aktif.toLocaleString('id-ID')}</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <div class="flex justify-between text-[11px] text-slate-500 mb-1">
+                                <span>Sisa Aktif vs Awal</span>
+                                <span class="font-semibold">${pctHidup}%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-palm-600 rounded-full" style="width:${pctHidup}%"></div>
+                            </div>
+                        </div>
+
+                        ${b.catatan ? `<p class="mt-3 text-xs text-slate-500 italic">"${b.catatan}"</p>` : ''}
+                    </div>
+
+                    <!-- Tombol Aksi Cepat -->
+                    <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-1.5">
+                        <button onclick="openQuickAfkir('${b.id}')" class="flex-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+                            + Afkir
+                        </button>
+                        ${isPre ? `
+                        <button onclick="moveStage('${b.id}')" class="flex-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-palm-50 hover:bg-palm-100 text-palm-800 border border-palm-200 transition">
+                            &rarr; Main
+                        </button>` : ''}
+                        <button onclick="quickSellBatch('${b.id}')" class="flex-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                            Jual
+                        </button>
+                        <button onclick="editBatch('${b.id}')" title="Edit" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition text-xs">
+                            Edit
+                        </button>
+                        <button onclick="confirmAction('Hapus Batch', 'Yakin ingin menghapus batch ${b.kode}?', () => deleteBatch('${b.id}'))" title="Hapus" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 transition text-xs">
+                            Hapus
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openBatchModal(editData = null) {
+            document.getElementById('form-batch').reset();
+            if (editData) {
+                document.getElementById('modal-batch-title').textContent = 'Edit Batch Bibit';
+                document.getElementById('batch-id').value = editData.id;
+                document.getElementById('batch-kode').value = editData.kode;
+                document.getElementById('batch-tahap').value = editData.tahap;
+                document.getElementById('batch-varietas').value = editData.varietas;
+                document.getElementById('batch-tanggal').value = editData.tanggalSemai;
+                document.getElementById('batch-awal').value = editData.jumlahAwal;
+                document.getElementById('batch-afkir').value = editData.afkir || 0;
+                document.getElementById('batch-terjual').value = editData.terjual || 0;
+                document.getElementById('batch-catatan').value = editData.catatan || '';
+            } else {
+                document.getElementById('modal-batch-title').textContent = 'Tambah Batch Bibit Baru';
+                document.getElementById('batch-id').value = '';
+                document.getElementById('batch-tanggal').value = getTodayISO();
+            }
+            openModal('modal-batch');
+        }
+
+        function saveBatch(e) {
+            e.preventDefault();
+            const id = document.getElementById('batch-id').value;
+            const data = {
+                id: id || 'b_' + Date.now(),
+                kode: document.getElementById('batch-kode').value.trim(),
+                tahap: document.getElementById('batch-tahap').value,
+                varietas: document.getElementById('batch-varietas').value.trim(),
+                tanggalSemai: document.getElementById('batch-tanggal').value,
+                jumlahAwal: Number(document.getElementById('batch-awal').value) || 0,
+                afkir: Number(document.getElementById('batch-afkir').value) || 0,
+                terjual: Number(document.getElementById('batch-terjual').value) || 0,
+                catatan: document.getElementById('batch-catatan').value.trim()
+            };
+
+            if (id) {
+                const idx = batches.findIndex(b => b.id === id);
+                if (idx !== -1) batches[idx] = data;
+                showToast('Batch berhasil diperbarui');
+            } else {
+                batches.unshift(data);
+                showToast('Batch baru ditambahkan');
+            }
+            saveData();
+            closeModal('modal-batch');
+            renderAll();
+        }
+
+        function editBatch(id) {
+            const b = batches.find(item => item.id === id);
+            if (b) openBatchModal(b);
+        }
+
+        function deleteBatch(id) {
+            batches = batches.filter(b => b.id !== id);
+            saveData();
+            renderAll();
+            showToast('Batch dihapus');
+        }
+
+        function openQuickAfkir(id) {
+            const b = batches.find(item => item.id === id);
+            if (!b) return;
+            document.getElementById('afkir-batch-id').value = b.id;
+            document.getElementById('afkir-qty').value = '';
+            document.getElementById('afkir-batch-info').innerHTML = `<b>${b.kode}</b> — ${b.varietas}<br>Stok aktif saat ini: <b>${getActiveStock(b).toLocaleString('id-ID')} batang</b>`;
+            openModal('modal-afkir');
+        }
+
+        function submitQuickAfkir(e) {
+            e.preventDefault();
+            const id = document.getElementById('afkir-batch-id').value;
+            const qty = Number(document.getElementById('afkir-qty').value) || 0;
+            const b = batches.find(item => item.id === id);
+            if (!b || qty <= 0) return;
+
+            b.afkir = (Number(b.afkir) || 0) + qty;
+            saveData();
+            closeModal('modal-afkir');
+            renderAll();
+            showToast(`${qty} bibit dicatat mati/afkir`);
+        }
+
+        function moveStage(id) {
+            const b = batches.find(item => item.id === id);
+            if (!b) return;
+            confirmAction('Pindah ke Main Nursery', `Pindahkan batch ${b.kode} (${b.varietas}) dari Pre-Nursery ke Main Nursery?`, () => {
+                b.tahap = 'Main Nursery';
+                saveData();
+                renderAll();
+                showToast(`${b.kode} dipindahkan ke Main Nursery`);
+            });
+        }
+
+        function quickSellBatch(id) {
+            openTxModal('pemasukan', null, id);
+        }
+
+        // ==================== PENCATATAN KEUANGAN ====================
+        function updateFilterCategoryOptions() {
+            const type = document.getElementById('filter-tx-type').value;
+            const select = document.getElementById('filter-tx-cat');
+            const prev = select.value;
+            let cats = [];
+            if (type === 'pemasukan') cats = CAT_IN;
+            else if (type === 'pengeluaran') cats = CAT_OUT;
+            else cats = Array.from(new Set([...CAT_IN, ...CAT_OUT]));
+
+            select.innerHTML = `<option value="">Semua Kategori</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+            if (cats.includes(prev)) select.value = prev;
+        }
+
+        function setTxType(type) {
+            document.getElementById('tx-type').value = type;
+            const btnIn = document.getElementById('btn-tx-in');
+            const btnOut = document.getElementById('btn-tx-out');
+            const catSelect = document.getElementById('tx-category');
+
+            if (type === 'pemasukan') {
+                btnIn.className = 'py-2 text-sm font-semibold rounded-lg transition bg-emerald-600 text-white shadow-sm';
+                btnOut.className = 'py-2 text-sm font-semibold rounded-lg transition text-slate-600 hover:bg-slate-200';
+                catSelect.innerHTML = CAT_IN.map(c => `<option value="${c}">${c}</option>`).join('');
+            } else {
+                btnOut.className = 'py-2 text-sm font-semibold rounded-lg transition bg-rose-600 text-white shadow-sm';
+                btnIn.className = 'py-2 text-sm font-semibold rounded-lg transition text-slate-600 hover:bg-slate-200';
+                catSelect.innerHTML = CAT_OUT.map(c => `<option value="${c}">${c}</option>`).join('');
+            }
+            toggleSeedlingSaleFields();
+        }
+
+        function toggleSeedlingSaleFields() {
+            const type = document.getElementById('tx-type').value;
+            const cat = document.getElementById('tx-category').value;
+            const box = document.getElementById('sale-fields');
+            if (type === 'pemasukan' && cat === 'Penjualan Bibit') {
+                box.classList.remove('hidden');
+                const selectBatch = document.getElementById('tx-batch-id');
+                selectBatch.innerHTML = `<option value="">-- Tanpa pilih batch --</option>` +
+                    batches.map(b => `<option value="${b.id}">${b.kode} - ${b.varietas} (Aktif: ${getActiveStock(b)})</option>`).join('');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        function calcSaleTotal() {
+            const qty = Number(document.getElementById('tx-qty').value) || 0;
+            const price = Number(document.getElementById('tx-unit-price').value) || 0;
+            if (qty > 0 && price > 0) {
+                document.getElementById('tx-amount').value = qty * price;
+            }
+        }
+
+        function openTxModal(defaultType = 'pemasukan', editData = null, presetBatchId = null) {
+            document.getElementById('form-tx').reset();
+            if (editData) {
+                document.getElementById('modal-tx-title').textContent = 'Edit Transaksi';
+                document.getElementById('tx-id').value = editData.id;
+                setTxType(editData.tipe);
+                document.getElementById('tx-date').value = editData.tanggal;
+                document.getElementById('tx-category').value = editData.kategori;
+                toggleSeedlingSaleFields();
+                document.getElementById('tx-amount').value = editData.nominal;
+                document.getElementById('tx-desc').value = editData.keterangan || '';
+                if (editData.batchId) document.getElementById('tx-batch-id').value = editData.batchId;
+                if (editData.qty) document.getElementById('tx-qty').value = editData.qty;
+                if (editData.unitPrice) document.getElementById('tx-unit-price').value = editData.unitPrice;
+            } else {
+                document.getElementById('modal-tx-title').textContent = 'Tambah Transaksi Baru';
+                document.getElementById('tx-id').value = '';
+                setTxType(defaultType);
+                document.getElementById('tx-date').value = getTodayISO();
+                if (presetBatchId) {
+                    document.getElementById('tx-category').value = 'Penjualan Bibit';
+                    toggleSeedlingSaleFields();
+                    document.getElementById('tx-batch-id').value = presetBatchId;
+                }
+            }
+            openModal('modal-tx');
+        }
+
+        function saveTransaction(e) {
+            e.preventDefault();
+            const id = document.getElementById('tx-id').value;
+            const tipe = document.getElementById('tx-type').value;
+            const kategori = document.getElementById('tx-category').value;
+            const batchId = (tipe === 'pemasukan' && kategori === 'Penjualan Bibit') ? document.getElementById('tx-batch-id').value : '';
+            const qty = Number(document.getElementById('tx-qty').value) || 0;
+            const unitPrice = Number(document.getElementById('tx-unit-price').value) || 0;
+
+            const txData = {
+                id: id || 't_' + Date.now(),
+                tanggal: document.getElementById('tx-date').value,
+                tipe,
+                kategori,
+                nominal: Number(document.getElementById('tx-amount').value) || 0,
+                keterangan: document.getElementById('tx-desc').value.trim(),
+                batchId: batchId || undefined,
+                qty: qty || undefined,
+                unitPrice: unitPrice || undefined
+            };
+
+            if (id) {
+                const idx = transactions.findIndex(t => t.id === id);
+                if (idx !== -1) transactions[idx] = txData;
+                showToast('Transaksi diperbarui');
+            } else {
+                transactions.unshift(txData);
+                // Jika penjualan bibit baru terhubung ke batch & memiliki qty, otomatis tambah bibit terjual
+                if (batchId && qty > 0) {
+                    const b = batches.find(item => item.id === batchId);
+                    if (b) b.terjual = (Number(b.terjual) || 0) + qty;
+                }
+                showToast('Transaksi berhasil dicatat');
+            }
+
+            // Urutkan terbaru di atas
+            transactions.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+            saveData();
+            closeModal('modal-tx');
+            renderAll();
+        }
+
+        function editTransaction(id) {
+            const tx = transactions.find(t => t.id === id);
+            if (tx) openTxModal(tx.tipe, tx);
+        }
+
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveData();
+            renderAll();
+            showToast('Transaksi dihapus');
+        }
+
+        function renderTransactions() {
+            const tbody = document.getElementById('tx-table-body');
+            const search = (document.getElementById('filter-tx-search').value || '').toLowerCase();
+            const month = document.getElementById('filter-tx-month').value;
+            const type = document.getElementById('filter-tx-type').value;
+            const cat = document.getElementById('filter-tx-cat').value;
+
+            const filtered = transactions.filter(t => {
+                const matchText = (t.keterangan || '').toLowerCase().includes(search) || t.kategori.toLowerCase().includes(search);
+                const matchMonth = !month || t.tanggal.startsWith(month);
+                const matchType = !type || t.tipe === type;
+                const matchCat = !cat || t.kategori === cat;
+                return matchText && matchMonth && matchType && matchCat;
+            });
+
+            let fIn = 0, fOut = 0;
+            filtered.forEach(t => {
+                if (t.tipe === 'pemasukan') fIn += Number(t.nominal) || 0;
+                else fOut += Number(t.nominal) || 0;
+            });
+            document.getElementById('tx-filtered-in').textContent = formatRp(fIn);
+            document.getElementById('tx-filtered-out').textContent = formatRp(fOut);
+            document.getElementById('tx-filtered-net').textContent = formatRp(fIn - fOut);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada transaksi yang cocok dengan filter.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(t => {
+                const isIn = t.tipe === 'pemasukan';
+                const detailExtra = (t.qty && t.unitPrice) ? `<div class="text-[11px] text-slate-400">${t.qty.toLocaleString('id-ID')} btg × ${formatRp(t.unitPrice)}</div>` : '';
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-4 py-3 whitespace-nowrap text-slate-600">${formatDateID(t.tanggal)}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${isIn ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                ${isIn ? 'Pemasukan' : 'Pengeluaran'}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap font-medium text-slate-800">${t.kategori}</td>
+                        <td class="px-4 py-3 text-slate-600">
+                            ${t.keterangan || '-'}
+                            ${detailExtra}
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-right font-bold ${isIn ? 'text-emerald-700' : 'text-rose-600'}">
+                            ${isIn ? '+' : '-'}${formatRp(t.nominal)}
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-center">
+                            <button onclick="editTransaction('${t.id}')" class="text-xs font-medium text-slate-500 hover:text-palm-700 mr-2">Edit</button>
+                            <button onclick="confirmAction('Hapus Transaksi', 'Yakin ingin menghapus transaksi ini?', () => deleteTransaction('${t.id}'))" class="text-xs font-medium text-rose-500 hover:text-rose-700">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== LAPORAN & EKSPOR CSV ====================
+        function renderMonthlyReport() {
+            const tbody = document.getElementById('monthly-report-body');
+            const map = {};
+            transactions.forEach(t => {
+                const ym = t.tanggal.slice(0, 7);
+                if (!map[ym]) map[ym] = { in: 0, out: 0 };
+                if (t.tipe === 'pemasukan') map[ym].in += Number(t.nominal) || 0;
+                else map[ym].out += Number(t.nominal) || 0;
+            });
+
+            const keys = Object.keys(map).sort().reverse();
+            if (keys.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-8 text-center text-slate-400">Belum ada data transaksi untuk direkap.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = keys.map(ym => {
+                const v = map[ym];
+                const net = v.in - v.out;
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-5 py-3 font-semibold text-slate-900">${formatMonthID(ym)}</td>
+                        <td class="px-5 py-3 text-right text-emerald-700 font-medium">${formatRp(v.in)}</td>
+                        <td class="px-5 py-3 text-right text-rose-600 font-medium">${formatRp(v.out)}</td>
+                        <td class="px-5 py-3 text-right font-bold ${net >= 0 ? 'text-palm-800' : 'text-rose-700'}">${formatRp(net)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function downloadCSV(filename, rows) {
+            const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportTransactionsCSV() {
+            const header = ['Tanggal', 'Tipe', 'Kategori', 'Nominal (Rp)', 'Jumlah Batang', 'Harga/Batang', 'Keterangan'];
+            const rows = [header, ...transactions.map(t => [t.tanggal, t.tipe, t.kategori, t.nominal, t.qty || '', t.unitPrice || '', t.keterangan || ''])];
+            downloadCSV(`keuangan-bibit-sawit-${getTodayISO()}.csv`, rows);
+            showToast('CSV Keuangan diunduh');
+        }
+
+        function exportBatchesCSV() {
+            const header = ['Kode Batch', 'Varietas', 'Tahap', 'Tanggal Semai', 'Umur', 'Jumlah Awal', 'Afkir', 'Terjual', 'Sisa Aktif', 'Catatan'];
+            const rows = [header, ...batches.map(b => [b.kode, b.varietas, b.tahap, b.tanggalSemai, calcAge(b.tanggalSemai), b.jumlahAwal, b.afkir, b.terjual, getActiveStock(b), b.catatan || ''])];
+            downloadCSV(`stok-bibit-sawit-${getTodayISO()}.csv`, rows);
+            showToast('CSV Stok Bibit diunduh');
+        }
+
+        // ==================== INIT ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
